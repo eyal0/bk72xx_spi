@@ -1,0 +1,27 @@
+# Compile test exercising the BK72xxSPI public API on BK7231N.
+
+esphome:
+  name: bk7231n-spi-test
+  on_boot:
+    then:
+      - lambda: |-
+          if (id(spi_bus).is_ready()) {
+            uint8_t tx[2] = {0x00, 0xFF};
+            uint8_t rx[2] = {0, 0};
+            id(spi_bus).transfer(nullptr, 1000000, 0, tx, rx, sizeof(tx));
+            id(spi_bus).transfer(nullptr, 1000000, 2, tx, nullptr, sizeof(tx), true);
+          }
+
+bk72xx:
+  board: cbu
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+    components: [bk72xx_spi]
+
+logger:
+
+bk72xx_spi:
+  id: spi_bus
