@@ -54,12 +54,14 @@ class ConfigTest(unittest.TestCase):
             f"{component_block}"
         )
 
-    def test_bk7238_compile_config_valid(self) -> None:
-        config = (ROOT / "tests" / "bk7238.yaml").read_text(encoding="utf-8").replace(
-            "path: ../components",
-            f"path: {COMPONENTS}",
-        )
-        self.validate(config, True)
+    def test_compile_configs_valid(self) -> None:
+        for name in ("bk7238.yaml", "bk7231n.yaml"):
+            with self.subTest(config=name):
+                config = (ROOT / "tests" / name).read_text(encoding="utf-8").replace(
+                    "path: ../components",
+                    f"path: {COMPONENTS}",
+                )
+                self.validate(config, True)
 
     def test_supported_families_accepted(self) -> None:
         for family, board in (("BK7238", "t1-u"), ("BK7231N", "cbu")):

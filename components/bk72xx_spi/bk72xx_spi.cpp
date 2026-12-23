@@ -70,10 +70,26 @@ bool BK72xxSPI::init_controller_() {
   value = PWD_SPI_CLK_BIT;
   sddev_control(ICU_DEV_NAME, CMD_CLK_PWR_UP, &value);
 
+#if defined(USE_LIBRETINY_VARIANT_BK7231N)
+  // LibreTiny builds BK7231N against BDK 3.0.33, which only defines the 4-pin
+  // GFUNC_MODE_SPI mux (P14-P17). Save and restore P15's config and function
+  // bits so P15 stays free as a normal GPIO in 3-wire mode.
+  constexpr uint32_t GPIO_BASE = 0x00802800;
+  constexpr uint32_t GPIO_15_CONFIG = GPIO_BASE + 15 * 4;
+  constexpr uint32_t GPIO_FUNC_CFG = GPIO_BASE + 32 * 4;
+  constexpr uint32_t GPIO_15_FUNC_MASK = 0x3u << 30;
+  const uint32_t saved_p15_cfg = REG_READ(GPIO_15_CONFIG);
+  const uint32_t saved_p15_func = REG_READ(GPIO_FUNC_CFG) & GPIO_15_FUNC_MASK;
+  value = GFUNC_MODE_SPI;
+  sddev_control(GPIO_DEV_NAME, CMD_GPIO_ENABLE_SECOND, &value);
+  REG_WRITE(GPIO_FUNC_CFG, (REG_READ(GPIO_FUNC_CFG) & ~GPIO_15_FUNC_MASK) | saved_p15_func);
+  REG_WRITE(GPIO_15_CONFIG, saved_p15_cfg);
+#else
   value = GFUNC_MODE_SPI_GPIO_14;
   sddev_control(GPIO_DEV_NAME, CMD_GPIO_ENABLE_SECOND, &value);
   value = GFUNC_MODE_SPI_GPIO_16_17;
   sddev_control(GPIO_DEV_NAME, CMD_GPIO_ENABLE_SECOND, &value);
+#endif
 
   // Leave the shifter idle. Each transfer writes the clock and mode before asserting CS.
   uint32_t control = SPI_MSTEN | SPI_ENABLE | SPI_NSS_3WIRE;

@@ -36,14 +36,22 @@ jobs:
             -m unittest discover -s tests -p 'test_*.py' -v
 
   compile:
-    name: Compile BK7238
+    name: Compile ${{ matrix.label }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: BK7238
+            yaml: tests/bk7238.yaml
+          - label: BK7231N
+            yaml: tests/bk7231n.yaml
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Compile tests/bk7238.yaml
+      - name: Compile ${{ matrix.yaml }}
         uses: esphome/build-action@1ea591a88df2ba3f54cdb205620eefea29400d2e # v8.2.0
         with:
-          yaml-file: tests/bk7238.yaml
+          yaml-file: ${{ matrix.yaml }}
