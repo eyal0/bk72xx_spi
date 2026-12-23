@@ -53,10 +53,9 @@ static constexpr uint32_t SPI_TX_FIFO_CLEAR = 1u << 16;
 static constexpr uint32_t SPI_SOURCE_HZ = 26000000;
 
 static void wait_us(uint32_t us) {
-  const uint32_t cycles = (arch_get_cpu_freq_hz() / 1000000u) * us;
-  const uint32_t start = arch_get_cpu_cycle_count();
-  while ((arch_get_cpu_cycle_count() - start) < cycles) {
-  }
+  // arch_get_cpu_cycle_count() on BK72xx only advances on the 500 Hz (2 ms)
+  // FreeRTOS tick. delayMicroseconds() uses the hardware 26 MHz timer instead.
+  delayMicroseconds(us);
 }
 
 static void disable_transfer() {
