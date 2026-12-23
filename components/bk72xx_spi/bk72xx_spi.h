@@ -24,6 +24,7 @@ class BK72xxSPI : public Component {
  protected:
   bool ready_{false};
   uint32_t settle_us_{2};
+  uint32_t last_control_{0};
 
   bool init_controller_();
   bool apply_settings_(uint32_t frequency_hz, uint8_t mode, bool lsb_first);

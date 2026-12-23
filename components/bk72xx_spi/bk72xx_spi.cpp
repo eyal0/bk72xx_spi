@@ -81,6 +81,7 @@ bool BK72xxSPI::init_controller_() {
   control |= 2u << SPI_BYTE_INTERVAL_POS;
   REG_WRITE(SPI_CTRL, control);
   REG_WRITE(SPI_CONFIG, 0);
+  this->last_control_ = control;
   return true;
 }
 
@@ -113,7 +114,12 @@ bool BK72xxSPI::apply_settings_(uint32_t frequency_hz, uint8_t mode, bool lsb_fi
   if (lsb_first) {
     control |= SPI_LSB_FIRST;
   }
-  REG_WRITE(SPI_CTRL, control);
+  if (control != this->last_control_) {
+    REG_WRITE(SPI_CTRL, control);
+    this->last_control_ = control;
+    // Let the idle clock polarity settle before asserting chip select.
+    wait_us(this->settle_us_);
+  }
   return true;
 }
 
